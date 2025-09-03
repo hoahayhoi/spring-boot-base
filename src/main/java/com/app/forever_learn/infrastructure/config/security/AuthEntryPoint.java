@@ -1,0 +1,27 @@
+package com.app.forever_learn.infrastructure.config.security;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.HandlerExceptionResolver;
+
+@Slf4j
+@Component
+public class AuthEntryPoint implements AuthenticationEntryPoint {
+    HandlerExceptionResolver resolver;
+
+    public AuthEntryPoint(@Qualifier("handlerExceptionResolver") HandlerExceptionResolver resolver) {
+        this.resolver = resolver;
+    }
+
+    @Override
+    public void commence(HttpServletRequest request, HttpServletResponse response,
+                         AuthenticationException exception) {
+        log.error("UNAUTHORIZED: {}", exception.getMessage(), exception);
+        resolver.resolveException(request, response, null, exception);
+    }
+}
